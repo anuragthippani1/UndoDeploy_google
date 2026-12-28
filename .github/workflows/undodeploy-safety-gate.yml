@@ -1,0 +1,38 @@
+name: UndoDeploy Safety Gate
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "db/schema.baseline.sql"
+      - "db/schema.candidate.sql"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-safety-gate:
+    name: Verify rollback recovery path
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run UndoDeploy Safety Gate
+        env:
+          UNDODEPLOY_URL: ${{ secrets.UNDODEPLOY_URL }}
+          OLD_SCHEMA_PATH: "db/schema.baseline.sql"
+          NEW_SCHEMA_PATH: "db/schema.candidate.sql"
+          SCENARIO_ID: "standard"
+          MODE: "offline"
+          MIN_RECOVERY_PCT: "60"
+          FAIL_ON_WARN: "false"
+        run: node scripts/undodeploy-gate.mjs

@@ -1,0 +1,6 @@
+{
+  "name": "UndoDeploy",
+  "description": "Developer incident recovery rehearsal console that replays safe post-snapshot transactions into an isolated SQLite sandbox and holds ambiguous changes for human review.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
